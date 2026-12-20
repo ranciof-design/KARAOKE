@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎤 Karaoke NEXTAR</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --card-2: #24243e;
+    --border: #2d2d4a;
+    --text: #f0f0f5;
+    --muted: #8a8aa8;
+    --primary: #a855f7;
+    --primary-2: #7c3aed;
+    --gold: #ffd700;
+    --silver: #c0c0c0;
+    --bronze: #cd7f32;
+    --danger: #ef4444;
+    --success: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(168,85,247,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(124,58,237,0.15) 0%, transparent 40%);
+  }
+
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input { font-family: inherit; }
+
+  /* ============ NAV ============ */
+  .nav {
+    background: rgba(26,26,46,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nav h1 {
+    font-size: 20px;
+    background: linear-gradient(90deg, var(--primary), #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs button {
+    padding: 10px 16px;
+    background: var(--card-2);
+    color: var(--text);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-tabs button:hover { background: var(--border); }
+
+  .nav-tabs button.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(168,85,247,0.4);
+  }
+
+  .save-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--card-2);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    transition: 0.3s;
+    white-space: nowrap;
+  }
+
+  .save-indicator.saved {
+    background: rgba(34, 197, 94, 0.15);
+    color: var(--success);
+    border: 1px solid var(--success);
+  }
+
+  /* ============ LAYOUT ============ */
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 25px 20px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-title {
+    font-size: 28px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-desc {
+    color: var(--muted);
+    margin-bottom: 25px;
+    font-size: 15px;
+  }
+
+  /* ============ CARDS ============ */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  .input {
+    padding: 12px 14px;
+    background: var(--card-2);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    transition: 0.2s;
+    width: 100%;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #2a2a4a;
+  }
+
+  .input::placeholder { color: var(--muted); }
+
+  .btn {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168,85,247,0.4); }
+  .btn:active { transform: translateY(0); }
+  .btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .btn.danger:hover { box-shadow: 0 6px 20px rgba(239,68,68,0.4); }
+  .btn.small { padding: 8px 12px; font-size: 12px; }
+  .btn.ghost { background: var(--card-2); }
+  .btn.ghost:hover { background: var(--border); box-shadow: none; }
+
+  /* ============ LISTAS ============ */
+  .item-list { list-style: none; }
+
+  .item {
+    background: var(--card-2);
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-left: 4px solid var(--primary);
+    transition: 0.2s;
+  }
+
+  .item:hover { background: #2a2a4a; transform: translateX(3px); }
+
+  .item .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+
+  .item .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .item .info { flex: 1; }
+  .item .info .title { font-size: 16px; font-weight: 700; }
+  .item .info .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ============ SCORING ============ */
+  .score-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .score-table {
+    display: grid;
+    gap: 8px;
+  }
+
+  .score-row {
+    background: var(--card-2);
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .score-row .avatar-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .score-row .avatar-sm img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .score-row .participant {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .score-row .participant .name { font-weight: 700; font-size: 15px; }
+  .score-row .participant .song { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .score-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .score-controls .num-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    transition: 0.15s;
+    border: 2px solid var(--border);
+  }
+
+  .score-controls .num-btn:hover {
+    border-color: var(--primary);
+    background: #2a2a4a;
+  }
+
+  .score-controls .num-btn.selected {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 0 3px rgba(168,85,247,0.3);
+    transform: scale(1.05);
+  }
+
+  .score-controls .total {
+    margin-left: 10px;
+    padding: 6px 12px;
+    background: var(--card);
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--gold);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ============ RANKING TABLE ============ */
+  .ranking-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-top: 10px;
+  }
+
+  .ranking-table thead th {
+    text-align: left;
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .ranking-table tbody tr {
+    background: var(--card);
+    transition: 0.3s;
+  }
+
+  .ranking-table tbody tr:hover { transform: scale(1.01); }
+
+  .ranking-table tbody td {
+    padding: 18px 16px;
+    font-size: 15px;
+    vertical-align: middle;
+  }
+
+  .ranking-table tbody tr td:first-child {
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
+  }
+
+  .ranking-table tbody tr td:last-child {
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+  }
+
+  .ranking-table tbody tr.pos-1 {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05));
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 30px rgba(255,215,0,0.2);
+    animation: glowGold 2s ease-in-out infinite;
+  }
+
+  .ranking-table tbody tr.pos-2 {
+    background: linear-gradient(135deg, rgba(192,192,192,0.15), rgba(192,192,192,0.05));
+    border: 2px solid var(--silver);
+    box-shadow: 0 0 20px rgba(192,192,192,0.15);
+  }
+
+  .ranking-table tbody tr.pos-3 {
+    background: linear-gradient(135deg, rgba(205,127,50,0.15), rgba(205,127,50,0.05));
+    border: 2px solid var(--bronze);
+    box-shadow: 0 0 20px rgba(205,127,50,0.15);
+  }
+
+  @keyframes glowGold {
+    0%, 100% { box-shadow: 0 0 30px rgba(255,215,0,0.2); }
+    50% { box-shadow: 0 0 45px rgba(255,215,0,0.4); }
+  }
+
+  .medal {
+    font-size: 42px;
+    display: inline-block;
+    animation: bounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+  }
+
+  .ranking-table tbody tr.pos-1 .medal { animation: bounce 1.5s ease-in-out infinite; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .rank-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rank-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--muted);
+    min-width: 30px;
+  }
+
+  .pos-1 .rank-num { color: var(--gold); font-size: 26px; }
+  .pos-2 .rank-num { color: var(--silver); }
+  .pos-3 .rank-num { color: var(--bronze); }
+
+  .participant-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .participant-cell .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+
+  .participant-cell .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pos-1 .participant-cell .avatar {
+    background: linear-gradient(135deg, var(--gold), #ff8c00);
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
+    border-color: var(--gold);
+  }
+
+  .pos-2 .participant-cell .avatar {
+    background: linear-gradient(135deg, var(--silver), #9ca3af);
+    border-color: var(--silver);
+  }
+
+  .pos-3 .participant-cell .avatar {
+    background: linear-gradient(135deg, var(--bronze), #a05020);
+    border-color: var(--bronze);
+  }
+
+  .participant-cell .details .name {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .pos-1 .participant-cell .details .name { font-size: 19px; color: var(--gold); }
+
+  .participant-cell .details .song {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .score-cell {
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pos-1 .score-cell { color: var(--gold); font-size: 22px; }
+  .pos-2 .score-cell { color: var(--silver); }
+  .pos-3 .score-cell { color: var(--bronze); }
+
+  .points-bar {
+    height: 8px;
+    background: var(--card-2);
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 100px;
+    margin-top: 4px;
+  }
+
+  .points-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #ec4899);
+    border-radius: 10px;
+    transition: width 0.5s;
+  }
+
+  .pos-1 .points-bar-fill { background: linear-gradient(90deg, var(--gold), #ff8c00); }
+  .pos-2 .points-bar-fill { background: linear-gradient(90deg, var(--silver), #9ca3af); }
+  .pos-3 .points-bar-fill { background: linear-gradient(90deg, var(--bronze), #a05020); }
+
+  /* JUEZ TABS */
+  .judge-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .judge-tabs button {
+    padding: 10px 18px;
+    background: var(--card-2);
+    color: var(--text);
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+
+  .judge-tabs button:hover { background: var(--border); }
+
+  .judge-tabs button.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(168,85,247,0.4);
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    z-index: 2000;
+    transition: transform 0.3s;
+    font-size: 14px;
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* CONFETTI */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ============ MODAL CÁMARA ============ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5000;
+    padding: 20px;
+    backdrop-filter: blur(5px);
+  }
+
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s; }
+
+  .camera-modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .camera-modal h3 {
+    font-size: 20px;
+    margin-bottom: 6px;
+    color: var(--primary);
+    text-align: center;
+  }
+
+  .camera-modal .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .camera-view {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 2px solid var(--border);
+  }
+
+  .camera-view video,
+  .camera-view img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .camera-view .no-cam {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+  }
+
+  .camera-view .no-cam .icon { font-size: 48px; margin-bottom: 10px; }
+
+  .camera-view .flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .camera-view .flash.fire {
+    animation: flashAnim 0.3s;
+  }
+
+  @keyframes flashAnim {
+    0% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+
+  .camera-view .preview-label {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--success);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .camera-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .camera-actions button {
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-capture {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #fff;
+  }
+
+  .btn-capture:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168,85,247,0.4); }
+
+  .btn-capture:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-retake {
+    background: var(--card-2);
+    color: var(--text);
+  }
+
+  .btn-retake:hover { background: var(--border); }
+
+  .btn-cancel {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .btn-cancel:hover { border-color: var(--danger); color: var(--danger); }
+
+  .camera-switch {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 18px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .camera-switch.show { display: flex; }
+  .camera-switch:hover { background: rgba(0,0,0,0.85); }
+
+  /* PHOTO BUTTON EN FORM */
+  .photo-preview-mini {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background: var(--card-2);
+    border: 2px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.2s;
+    flex-shrink: 0;
+  }
+
+  .photo-preview-mini:hover {
+    border-color: var(--primary);
+    background: #2a2a4a;
+  }
+
+  .photo-preview-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-preview-mini.has-photo {
+    border-style: solid;
+    border-color: var(--success);
+  }
+
+  /* FORM PARTICIPANTE */
+  .participant-form {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 800px) {
+    .participant-form { grid-template-columns: auto 1fr; }
+    .participant-form .input-song { grid-column: 1 / -1; }
+    .participant-form .btn-add { grid-column: 1 / -1; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 800px) {
+    .ranking-table thead { display: none; }
+    .ranking-table tbody tr { display: block; margin-bottom: 15px; padding: 15px; }
+    .ranking-table tbody td { display: block; padding: 8px 0; }
+    .ranking-table tbody td:first-child,
+    .ranking-table tbody td:last-child { border-radius: 0; }
+    .save-indicator { order: -1; width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<div class="nav">
+  <h1>🎤 Karaoke NEXTAR</h1>
+  <div class="nav-right">
+    <div class="nav-tabs">
+      <button class="active" data-page="participants" onclick="showPage('participants')">👥 Participantes</button>
+      <button data-page="judges" onclick="showPage('judges')">⚖️ Jueces</button>
+      <button data-page="scoring" onclick="showPage('scoring')">🎯 Puntuar</button>
+      <button data-page="ranking" onclick="showPage('ranking')">🏆 Ranking</button>
+      <button onclick="exportBackup()" title="Descargar backup">💾 Exportar</button>
+      <button onclick="document.getElementById('importFile').click()" title="Importar backup">📂 Importar</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+    <span id="saveIndicator" class="save-indicator">💾 Guardado —</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ============ PÁGINA 1: PARTICIPANTES ============ -->
+  <div id="page-participants" class="page active">
+    <h2 class="page-title">👥 Participantes</h2>
+    <p class="page-desc">Registra a cada participante con su foto y la canción que va a cantar</p>
+
+    <div class="card">
+      <div class="participant-form">
+        <div class="photo-preview-mini" id="photoPreview" onclick="openCamera()" title="Clic para tomar foto">
+          📷
+        </div>
+        <input id="pName" class="input" placeholder="Nombre del participante" onkeypress="if(event.key==='Enter') addParticipant()">
+        <input id="pSong" class="input input-song" placeholder="Canción (opcional)" onkeypress="if(event.key==='Enter') addParticipant()">
+        <button class="btn btn-add" onclick="addParticipant()">➕ Agregar</button>
+      </div>
+      <ul id="participantsList" class="item-list"></ul>
+    </div>
+  </div>
+
+  <!-- ============ PÁGINA 2: JUECES ============ -->
+  <div id="page-judges" class="page">
+    <h2 class="page-title">⚖️ Jueces</h2>
+    <p class="page-desc">Registra a los jueces que van a puntuar</p>
+
+    <div class="card">
+      <div class="form-grid" style="grid-template-columns: 1fr auto">
+        <input id="jName" class="input" placeholder="Nombre del juez" onkeypress="if(event.key==='Enter') addJudge()">
+        <button class="btn" onclick="addJudge()">➕ Agregar</button>
+      </div>
+      <ul id="judgesList" class="item-list"></ul>
+    </div>
+  </div>
+
+  <!-- ============ PÁGINA 3: PUNTUAR ============ -->
+  <div id="page-scoring" class="page">
+    <h2 class="page-title">🎯 Puntuar</h2>
+    <p class="page-desc">Selecciona un juez y asígnale un puntaje (1-10) a cada participante</p>
+
+    <div id="judgeTabs" class="judge-tabs"></div>
+    <div id="scoringContent"></div>
+  </div>
+
+  <!-- ============ PÁGINA 4: RANKING ============ -->
+  <div id="page-ranking" class="page">
+    <h2 class="page-title">🏆 Ranking</h2>
+    <p class="page-desc">Tabla dinámica con el puntaje total de cada participante</p>
+
+    <div class="card">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th style="width:120px">Posición</th>
+            <th>Participante</th>
+            <th style="width:200px">Puntaje</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ MODAL CÁMARA ============ -->
+<div class="modal-overlay" id="cameraModal">
+  <div class="camera-modal">
+    <h3>📸 Foto del participante</h3>
+    <p class="subtitle">Toma una foto o sube una imagen</p>
+
+    <div class="camera-view" id="cameraView">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <img id="cameraPhoto" style="display:none" alt="Foto capturada">
+      <div class="no-cam" id="noCam" style="display:none">
+        <div class="icon">📷</div>
+        <div>No se pudo acceder a la cámara.<br>Usa el botón "Subir imagen"</div>
+      </div>
+      <div class="flash" id="cameraFlash"></div>
+      <div class="preview-label" id="previewLabel" style="display:none">✓ Foto lista</div>
+      <button class="camera-switch" id="cameraSwitch" onclick="switchCamera()" title="Cambiar cámara">🔄</button>
+    </div>
+
+    <div class="camera-actions">
+      <button class="btn-capture" id="btnCapture" onclick="capturePhoto()">📸 Capturar</button>
+      <button class="btn-retake" id="btnRetake" onclick="retakePhoto()" style="display:none">🔄 Otra foto</button>
+    </div>
+    <button class="btn-cancel" onclick="closeCamera()">Cancelar</button>
+
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+    <button class="btn-cancel" style="margin-top:8px" onclick="document.getElementById('fileInput').click()">
+      📁 Subir imagen desde archivo
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIGURACIÓN
+// ============================================================
+const STORAGE_KEY = "karaoke_v5";
+const AUTO_BACKUP_KEY = "karaoke_autobackup";
+const DB_NAME = "karaoke_db";
+const DB_VERSION = 1;
+const STORE_NAME = "photos";
+
+// ============================================================
+// ESTADO
+// ============================================================
+let state = {
+  participants: [],   // {id, name, song, photo (dataURL)}
+  judges: [],         // {id, name}
+  scores: {},         // {participantId: {judgeId: number}}
+};
+
+let currentJudgeId = null;
+let pendingPhoto = null;
+let lastSavedAt = null;
+let db = null;
+
+// ============================================================
+// INDEXEDDB - INICIALIZACIÓN
+// ============================================================
+function initDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) {
+      return reject(new Error("IndexedDB no soportado"));
+    }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+    };
+
+    request.onsuccess = (e) => {
+      db = e.target.result;
+      resolve(db);
+    };
+
+    request.onerror = (e) => {
+      console.error("IndexedDB error:", e.target.error);
+      reject(e.target.error);
+    };
+  });
+}
+
+// ============================================================
+// INDEXEDDB - OPERACIONES
+// ============================================================
+function savePhotoToDB(participantId, dataURL) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject("DB no inicializada");
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put({ id: participantId, dataURL });
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function deletePhotoFromDB(participantId) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject("DB no inicializada");
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(participantId);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getAllPhotosFromDB() {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject("DB no inicializada");
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => {
+      const map = {};
+      req.result.forEach(item => { map[item.id] = item.dataURL; });
+      resolve(map);
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function clearPhotosFromDB() {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject("DB no inicializada");
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ============================================================
+// GUARDAR ESTADO
+// ============================================================
+function save() {
+  // 1. Guardar datos ligeros en localStorage (SIN fotos)
+  const stateToSave = {
+    participants: state.participants.map(p => ({
+      id: p.id,
+      name: p.name,
+      song: p.song
+    })),
+    judges: state.judges,
+    scores: state.scores
+  };
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+    lastSavedAt = new Date();
+    updateSaveIndicator();
+  } catch (e) {
+    console.error("Error guardando en localStorage:", e);
+    toast("⚠️ Error al guardar. Almacenamiento lleno");
+  }
+
+  // 2. Guardar fotos en IndexedDB (async, en background)
+  state.participants.forEach(p => {
+    if (p.photo) {
+      savePhotoToDB(p.id, p.photo).catch(err => {
+        console.error("Error guardando foto:", err);
+      });
+    }
+  });
+}
+
+// ============================================================
+// CARGAR ESTADO
+// ============================================================
+async function load() {
+  try {
+    // 1. Datos ligeros de localStorage
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) {
+      state = {
+        participants: saved.participants || [],
+        judges: saved.judges || [],
+        scores: saved.scores || {}
+      };
+    }
+
+    // 2. Fotos de IndexedDB
+    try {
+      await initDB();
+      const photos = await getAllPhotosFromDB();
+      state.participants.forEach(p => {
+        if (photos[p.id]) {
+          p.photo = photos[p.id];
+        }
+      });
+    } catch (e) {
+      console.warn("No se pudo cargar fotos:", e);
+    }
+
+    lastSavedAt = new Date();
+    updateSaveIndicator();
+  } catch (e) {
+    console.error("Error al cargar:", e);
+  }
+}
+
+// ============================================================
+// INDICADOR DE GUARDADO
+// ============================================================
+function updateSaveIndicator() {
+  const el = document.getElementById("saveIndicator");
+  if (!el) return;
+  const time = lastSavedAt ? lastSavedAt.toLocaleTimeString() : "—";
+  el.innerHTML = `💾 Guardado ${time}`;
+  el.classList.add("saved");
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove("saved"), 2000);
+}
+
+// ============================================================
+// NAVEGACIÓN
+// ============================================================
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-tabs button[data-page]").forEach(b => b.classList.remove("active"));
+  document.getElementById(`page-${page}`).classList.add("active");
+  const btn = document.querySelector(`.nav-tabs button[data-page="${page}"]`);
+  if (btn) btn.classList.add("active");
+  renderAll();
+}
+
+// ============================================================
+// CÁMARA
+// ============================================================
+let cameraStream = null;
+let facingMode = "user";
+
+async function openCamera() {
+  document.getElementById("cameraModal").classList.add("open");
+  await startCamera();
+}
+
+function closeCamera() {
+  if (pendingPhoto) {
+    updatePhotoPreview();
+  }
+  stopCamera();
+  document.getElementById("cameraModal").classList.remove("open");
+  resetCameraUI();
+}
+
+function resetCameraUI() {
+  const video = document.getElementById("cameraVideo");
+  const photo = document.getElementById("cameraPhoto");
+  const noCam = document.getElementById("noCam");
+  const btnCapture = document.getElementById("btnCapture");
+  const btnRetake = document.getElementById("btnRetake");
+  const previewLabel = document.getElementById("previewLabel");
+  const cameraSwitch = document.getElementById("cameraSwitch");
+
+  video.style.display = "block";
+  photo.style.display = "none";
+  noCam.style.display = "none";
+  btnCapture.style.display = "flex";
+  btnCapture.disabled = false;
+  btnRetake.style.display = "none";
+  previewLabel.style.display = "none";
+  cameraSwitch.classList.remove("show");
+}
+
+async function startCamera() {
+  const video = document.getElementById("cameraVideo");
+  const noCam = document.getElementById("noCam");
+  const btnCapture = document.getElementById("btnCapture");
+  const cameraSwitch = document.getElementById("cameraSwitch");
+
+  try {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+    }
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: facingMode,
+        width: { ideal: 720 },
+        height: { ideal: 720 }
+      },
+      audio: false
+    });
+
+    video.srcObject = cameraStream;
+    video.style.display = "block";
+    noCam.style.display = "none";
+    btnCapture.disabled = false;
+
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(d => d.kind === "videoinput");
+      if (videoDevices.length > 1) {
+        cameraSwitch.classList.add("show");
+      }
+    } catch(e) {}
+
+  } catch (err) {
+    console.error("Camera error:", err);
+    video.style.display = "none";
+    noCam.style.display = "flex";
+    btnCapture.disabled = true;
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+}
+
+function switchCamera() {
+  facingMode = facingMode === "user" ? "environment" : "user";
+  startCamera();
+}
+
+function capturePhoto() {
+  const video = document.getElementById("cameraVideo");
+  const photo = document.getElementById("cameraPhoto");
+  const flash = document.getElementById("cameraFlash");
+  const btnCapture = document.getElementById("btnCapture");
+  const btnRetake = document.getElementById("btnRetake");
+  const previewLabel = document.getElementById("previewLabel");
+  const cameraSwitch = document.getElementById("cameraSwitch");
+
+  if (!video.videoWidth) return toast("⚠️ La cámara no está lista");
+
+  const canvas = document.createElement("canvas");
+  const size = 400;
+  canvas.width = size;
+  canvas.height = size;
+
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  const min = Math.min(vw, vh);
+  const sx = (vw - min) / 2;
+  const sy = (vh - min) / 2;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, sx, sy, min, min, 0, 0, size, size);
+
+  flash.classList.add("fire");
+  setTimeout(() => flash.classList.remove("fire"), 300);
+
+  beep(1200, 0.05);
+
+  const dataURL = canvas.toDataURL("image/jpeg", 0.85);
+  pendingPhoto = dataURL;
+
+  photo.src = dataURL;
+  photo.style.display = "block";
+  video.style.display = "none";
+  btnCapture.style.display = "none";
+  btnRetake.style.display = "flex";
+  previewLabel.style.display = "block";
+  cameraSwitch.classList.remove("show");
+
+  stopCamera();
+}
+
+function retakePhoto() {
+  pendingPhoto = null;
+  resetCameraUI();
+  startCamera();
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const size = 400;
+      canvas.width = size;
+      canvas.height = size;
+      const min = Math.min(img.width, img.height);
+      const sx = (img.width - min) / 2;
+      const sy = (img.height - min) / 2;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+      pendingPhoto = canvas.toDataURL("image/jpeg", 0.85);
+
+      const photo = document.getElementById("cameraPhoto");
+      const video = document.getElementById("cameraVideo");
+      photo.src = pendingPhoto;
+      photo.style.display = "block";
+      video.style.display = "none";
+      document.getElementById("btnCapture").style.display = "none";
+      document.getElementById("btnRetake").style.display = "flex";
+      document.getElementById("previewLabel").style.display = "block";
+      document.getElementById("noCam").style.display = "none";
+      stopCamera();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = "";
+}
+
+function updatePhotoPreview() {
+  const preview = document.getElementById("photoPreview");
+  if (pendingPhoto) {
+    preview.innerHTML = `<img src="${pendingPhoto}" alt="foto">`;
+    preview.classList.add("has-photo");
+  } else {
+    preview.innerHTML = "📷";
+    preview.classList.remove("has-photo");
+  }
+}
+
+// ============================================================
+// PARTICIPANTES
+// ============================================================
+function addParticipant() {
+  const nameInput = document.getElementById("pName");
+  const songInput = document.getElementById("pSong");
+  const name = nameInput.value.trim();
+  const song = songInput.value.trim();
+
+  if (!name) return toast("⚠️ Escribe el nombre");
+  if (state.participants.some(p => p.name.toLowerCase() === name.toLowerCase()))
+    return toast("⚠️ Ese participante ya existe");
+
+  const id = Date.now();
+  state.participants.push({
+    id,
+    name,
+    song: song || "Sin canción asignada",
+    photo: pendingPhoto || null
+  });
+
+  if (pendingPhoto) {
+    savePhotoToDB(id, pendingPhoto).catch(e => console.error(e));
+  }
+
+  nameInput.value = "";
+  songInput.value = "";
+  pendingPhoto = null;
+  updatePhotoPreview();
+  nameInput.focus();
+
+  save();
+  renderAll();
+  toast(`✓ ${name} agregado`);
+  beep(660);
+}
+
+function removeParticipant(id) {
+  const p = state.participants.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`¿Eliminar a ${p.name}?`)) return;
+
+  state.participants = state.participants.filter(x => x.id !== id);
+  delete state.scores[id];
+
+  deletePhotoFromDB(id).catch(e => console.error(e));
+
+  save();
+  renderAll();
+  toast(`${p.name} eliminado`);
+}
+
+function renderParticipants() {
+  const ul = document.getElementById("participantsList");
+  if (state.participants.length === 0) {
+    ul.innerHTML = '<li class="empty">No hay participantes aún. ¡Agrega el primero!</li>';
+    return;
+  }
+  ul.innerHTML = state.participants.map(p => {
+    const avatarContent = p.photo
+      ? `<img src="${p.photo}" alt="${escapeHTML(p.name)}">`
+      : p.name.charAt(0).toUpperCase();
+    return `
+      <li class="item">
+        <div class="avatar">${avatarContent}</div>
+        <div class="info">
+          <div class="title">${escapeHTML(p.name)}</div>
+          <div class="subtitle">🎵 ${escapeHTML(p.song)}</div>
+        </div>
+        <button class="btn danger small" onclick="removeParticipant(${p.id})">✕</button>
+      </li>
+    `;
+  }).join("");
+}
+
+// ============================================================
+// JUECES
+// ============================================================
+function addJudge() {
+  const input = document.getElementById("jName");
+  const name = input.value.trim();
+
+  if (!name) return toast("⚠️ Escribe el nombre del juez");
+  if (state.judges.some(j => j.name.toLowerCase() === name.toLowerCase()))
+    return toast("⚠️ Ese juez ya existe");
+
+  state.judges.push({ id: Date.now(), name });
+  input.value = "";
+  input.focus();
+  save();
+  renderAll();
+  toast(`✓ Juez ${name} agregado`);
+  beep(660);
+}
+
+function removeJudge(id) {
+  const j = state.judges.find(x => x.id === id);
+  if (!j) return;
+  if (!confirm(`¿Eliminar al juez ${j.name}?`)) return;
+  state.judges = state.judges.filter(x => x.id !== id);
+  Object.values(state.scores).forEach(s => delete s[id]);
+  save();
+  renderAll();
+  toast(`Juez ${j.name} eliminado`);
+}
+
+function renderJudges() {
+  const ul = document.getElementById("judgesList");
+  if (state.judges.length === 0) {
+    ul.innerHTML = '<li class="empty">No hay jueces aún. ¡Agrega el primero!</li>';
+    return;
+  }
+  ul.innerHTML = state.judges.map(j => `
+    <li class="item" style="border-left-color:#ec4899">
+      <div class="avatar" style="background:linear-gradient(135deg,#ec4899,#be185d)">⚖️</div>
+      <div class="info">
+        <div class="title">${escapeHTML(j.name)}</div>
+        <div class="subtitle">Juez</div>
+      </div>
+      <button class="btn danger small" onclick="removeJudge(${j.id})">✕</button>
+    </li>
+  `).join("");
+}
+
+// ============================================================
+// PUNTUACIÓN
+// ============================================================
+function renderJudgeTabs() {
+  const cont = document.getElementById("judgeTabs");
+  if (state.judges.length === 0) {
+    cont.innerHTML = '<p style="color:var(--muted);font-style:italic">Primero agrega jueces</p>';
+    return;
+  }
+
+  if (!currentJudgeId || !state.judges.some(j => j.id === currentJudgeId)) {
+    currentJudgeId = state.judges[0].id;
+  }
+
+  cont.innerHTML = state.judges.map(j => `
+    <button class="${j.id === currentJudgeId ? 'active' : ''}" onclick="selectJudge(${j.id})">
+      ⚖️ ${escapeHTML(j.name)}
+    </button>
+  `).join("");
+}
+
+function selectJudge(id) {
+  currentJudgeId = id;
+  renderAll();
+}
+
+function setScore(participantId, judgeId, value) {
+  if (!state.scores[participantId]) state.scores[participantId] = {};
+  const prev = state.scores[participantId][judgeId];
+  if (prev === value) {
+    delete state.scores[participantId][judgeId];
+  } else {
+    state.scores[participantId][judgeId] = value;
+  }
+  save();
+  renderAll();
+  beep(880);
+  checkLeaderChange();
+}
+
+function renderScoring() {
+  const cont = document.getElementById("scoringContent");
+
+  if (state.judges.length === 0) {
+    cont.innerHTML = '<div class="empty">Agrega jueces primero en la pestaña ⚖️ Jueces</div>';
+    return;
+  }
+
+  if (state.participants.length === 0) {
+    cont.innerHTML = '<div class="empty">Agrega participantes primero en la pestaña 👥 Participantes</div>';
+    return;
+  }
+
+  const juez = state.judges.find(j => j.id === currentJudgeId);
+  const totalJudgePoints = state.participants.reduce((acc, p) => {
+    return acc + (state.scores[p.id]?.[currentJudgeId] || 0);
+  }, 0);
+
+  let html = `
+    <div class="card" style="background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(124,58,237,0.05));border-color:var(--primary)">
+      <h3 style="display:flex;align-items:center;gap:10px;font-size:18px;flex-wrap:wrap">
+        ⚖️ Puntuando como: <span style="color:var(--primary)">${escapeHTML(juez.name)}</span>
+        <span style="background:var(--primary);color:#fff;padding:4px 10px;border-radius:20px;font-size:12px">${totalJudgePoints} pts asignados</span>
+      </h3>
+    </div>
+    <div class="score-section">
+      <div class="score-table">
+        ${state.participants.map(p => {
+          const current = state.scores[p.id]?.[currentJudgeId] || 0;
+          const avatarContent = p.photo
+            ? `<img src="${p.photo}" alt="${escapeHTML(p.name)}">`
+            : p.name.charAt(0).toUpperCase();
+          return `
+            <div class="score-row">
+              <div class="avatar-sm">${avatarContent}</div>
+              <div class="participant">
+                <div class="name">${escapeHTML(p.name)}</div>
+                <div class="song">🎵 ${escapeHTML(p.song)}</div>
+              </div>
+              <div class="score-controls">
+                ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+                  <button class="num-btn ${current === n ? 'selected' : ''}"
+                          onclick="setScore(${p.id}, ${currentJudgeId}, ${n})">${n}</button>
+                `).join("")}
+                <div class="total">${current || "—"} / 10</div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  cont.innerHTML = html;
+}
+
+// ============================================================
+// RANKING
+// ============================================================
+function getTotalScore(participantId) {
+  const scores = state.scores[participantId] || {};
+  return Object.values(scores).reduce((a, b) => a + b, 0);
+}
+
+function getMaxPossibleScore() {
+  return state.judges.length * 10;
+}
+
+function getRanking() {
+  return [...state.participants]
+    .map(p => ({ ...p, total: getTotalScore(p.id) }))
+    .sort((a, b) => {
+      if (b.total !== a.total) return b.total - a.total;
+      return a.name.localeCompare(b.name);
+    });
+}
+
+function renderRanking() {
+  const tbody = document.getElementById("rankingBody");
+
+  if (state.participants.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" class="empty">No hay participantes aún</td></tr>';
+    return;
+  }
+
+  const ranked = getRanking();
+  const maxPossible = getMaxPossibleScore() || 1;
+  const maxScore = Math.max(...ranked.map(p => p.total), 1);
+
+  tbody.innerHTML = ranked.map((p, i) => {
+    const pos = i + 1;
+    const posClass = pos <= 3 ? `pos-${pos}` : "";
+    const medal = pos === 1 ? "🏆" : pos === 2 ? "🥈" : pos === 3 ? "🥉" : "";
+    const numColor = pos === 1 ? "var(--gold)" : pos === 2 ? "var(--silver)" : pos === 3 ? "var(--bronze)" : "var(--muted)";
+    const barWidth = maxScore > 0 ? (p.total / maxScore) * 100 : 0;
+
+    const avatarContent = p.photo
+      ? `<img src="${p.photo}" alt="${escapeHTML(p.name)}">`
+      : p.name.charAt(0).toUpperCase();
+
+    return `
+      <tr class="${posClass}">
+        <td>
+          <div class="rank-cell">
+            ${medal ? `<span class="medal">${medal}</span>` : `<span class="rank-num" style="color:${numColor}">#${pos}</span>`}
+            ${!medal ? "" : `<span class="rank-num" style="color:${numColor}">${pos}°</span>`}
+          </div>
+        </td>
+        <td>
+          <div class="participant-cell">
+            <div class="avatar">${avatarContent}</div>
+            <div class="details">
+              <div class="name">${escapeHTML(p.name)}</div>
+              <div class="song">🎵 ${escapeHTML(p.song)}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="score-cell">${p.total} pts</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">de ${maxPossible} posibles</div>
+          <div class="points-bar">
+            <div class="points-bar-fill" style="width:${barWidth}%"></div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  renderParticipants();
+  renderJudges();
+  renderJudgeTabs();
+  renderScoring();
+  renderRanking();
+}
+
+// ============================================================
+// BACKUP: EXPORTAR / IMPORTAR
+// ============================================================
+function exportBackup() {
+  const data = {
+    version: "v5",
+    exportedAt: new Date().toISOString(),
+    participants: state.participants,
+    judges: state.judges,
+    scores: state.scores
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const fecha = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+  a.href = url;
+  a.download = `karaoke-backup-${fecha}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  toast("💾 Backup descargado");
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      if (!data.participants || !data.judges) {
+        throw new Error("Archivo inválido: faltan participantes o jueces");
+      }
+
+      if (!confirm(`¿Importar backup?\n\n• ${data.participants.length} participantes\n• ${data.judges.length} jueces\n\nEsto REEMPLAZARÁ los datos actuales.`)) {
+        event.target.value = "";
+        return;
+      }
+
+      // Limpiar fotos anteriores
+      clearPhotosFromDB().catch(e => console.error(e));
+
+      state.participants = data.participants;
+      state.judges = data.judges;
+      state.scores = data.scores || {};
+
+      // Guardar fotos nuevas en IndexedDB
+      state.participants.forEach(p => {
+        if (p.photo) {
+          savePhotoToDB(p.id, p.photo).catch(e => console.error(e));
+        }
+      });
+
+      save();
+      renderAll();
+      toast("📂 Backup importado correctamente");
+
+    } catch (err) {
+      alert("❌ Error al importar:\n" + err.message);
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+// UTILIDADES
+// ============================================================
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+let audioCtx = null;
+function beep(freq = 880, dur = 0.06) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+
+// Confetti al detectar nuevo líder
+let lastLeader = null;
+function checkLeaderChange() {
+  const ranked = getRanking();
+  const leader = ranked[0];
+  if (leader && lastLeader && lastLeader !== leader.id && leader.total > 0) {
+    launchConfetti();
+    toast(`👑 ¡Nuevo líder: ${leader.name}!`);
+  }
+  if (leader) lastLeader = leader.id;
+}
+
+function launchConfetti() {
+  const colors = ["#ffd700", "#ff6b6b", "#4ade80", "#a855f7", "#ec4899", "#60a5fa"];
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.top = "-10px";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.borderRadius = Math.random() > 0.5 ? "50%" : "0";
+    c.style.width = (6 + Math.random() * 8) + "px";
+    c.style.height = (6 + Math.random() * 8) + "px";
+    document.body.appendChild(c);
+
+    const duration = 2500 + Math.random() * 2000;
+    const drift = (Math.random() - 0.5) * 300;
+
+    c.animate([
+      { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${drift}px, 100vh) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+    ], { duration, easing: "cubic-bezier(0.2, 0.6, 0.4, 1)" });
+
+    setTimeout(() => c.remove(), duration);
+  }
+}
+
+// ============================================================
+// AUTO-BACKUP CADA 5 MINUTOS
+// ============================================================
+setInterval(() => {
+  if (state.participants.length === 0) return;
+
+  try {
+    const backup = {
+      timestamp: Date.now(),
+      participants: state.participants,
+      judges: state.judges,
+      scores: state.scores
+    };
+    localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(backup));
+    console.log("💾 Auto-backup:", new Date().toLocaleTimeString());
+  } catch (e) {
+    console.warn("Auto-backup falló:", e);
+  }
+}, 5 * 60 * 1000);
+
+// Cerrar modal con ESC
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (document.getElementById("cameraModal").classList.contains("open")) {
+      closeCamera();
+    }
+  }
+});
+
+// ============================================================
+// INICIALIZACIÓN
+// ============================================================
+(async function init() {
+  await load();
+
+  // Si no hay datos pero hay auto-backup, ofrecer recuperarlo
+  if (state.participants.length === 0) {
+    const auto = localStorage.getItem(AUTO_BACKUP_KEY);
+    if (auto) {
+      try {
+        const backup = JSON.parse(auto);
+        const fecha = new Date(backup.timestamp).toLocaleString();
+        if (confirm(`Se encontró un backup automático del ${fecha} con ${backup.participants.length} participantes.\n\n¿Recuperarlo?`)) {
+          state.participants = backup.participants;
+          state.judges = backup.judges;
+          state.scores = backup.scores;
+          // Guardar fotos en IndexedDB
+          state.participants.forEach(p => {
+            if (p.photo) savePhotoToDB(p.id, p.photo).catch(e => console.error(e));
+          });
+          save();
+          toast("✅ Backup recuperado");
+        }
+      } catch (e) {
+        console.error("Error recuperando auto-backup:", e);
+      }
+    }
+  }
+
+  renderAll();
+  updateSaveIndicator();
+})();
+</script>
+</body>
+</html>
